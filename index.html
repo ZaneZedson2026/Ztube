@@ -318,7 +318,6 @@ async function loadPublicFromSupabase(){
   if(!supabaseClient) return;
   try{
     var pu=await supabaseClient.from('users').select('*').order('created_at',{ascending:false}).limit(100);
-    if(pu.data) allSupabaseUsers=pu.data.map(function(x){return {nom:x.nom||'Zedbook',prenom:x.prenom||'Utilisateur',username:safeAuthor(x.username),phone:x.phone,dob:x.dob,pays:x.pays||'',pass:x.pass,avatar:x.avatar_url||null,cover:x.cover_url||null,bio:x.bio||'Bienvenue sur mon mur Zedbook'};});
     var pp=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false}).limit(100);
     var postsMap={};
     if(pp.data){
