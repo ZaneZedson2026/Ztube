@@ -365,6 +365,43 @@ function masquerPost(pid){let l=JSON.parse(localStorage.getItem('masques')||'[]'
 function demasquerPost(pid,btn){let l=JSON.parse(localStorage.getItem('masques')||'[]');l=l.filter(x=>x!=pid);localStorage.setItem('masques',JSON.stringify(l));if(btn&&btn.parentElement)btn.parentElement.remove();}
 function voirMasques(){let l=JSON.parse(localStorage.getItem('masques')||'[]');if(!l.length){alert('Aucun post masqué');return;}let h=l.map(id=>'<div style="padding:10px;border-bottom:1px solid #ddd">Post masqué #'+id+' <button onclick="demasquerPost('+id+',this)">👁️ Démasquer</button></div>').join('');let d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#fff;z-index:9999;padding:20px;overflow:auto';d.innerHTML='<h3>🙈 Posts masqués</h3><button onclick="this.parentElement.remove()">✕ Fermer</button>'+h;document.body.appendChild(d);}
 setTimeout(()=>{let mz=document.getElementById('menuZed');if(mz&&!document.getElementById('btnMasques')){let d=document.createElement('div');d.id='btnMasques';d.innerHTML='🙈 Posts masqués';d.onclick=()=>{voirMasques();mz.style.display='none';};mz.appendChild(d);}},1000);
+// 📸 PHOTO DE PROFIL PAR UTILISATEUR - Zedbook
+function getPhotoProfil(nom){
+  if(!nom) return 'logo.png';
+  let toutes = JSON.parse(localStorage.getItem('zed_photos')||'{}');
+  return toutes[nom] || 'logo.png';
+}
+function setPhotoProfil(nom,photo){
+  let toutes = JSON.parse(localStorage.getItem('zed_photos')||'{}');
+  toutes[nom]=photo; localStorage.setItem('zed_photos',JSON.stringify(toutes));
+  localStorage.setItem('zed_ma_photo',photo);
+}
+function changerMaPhoto(){
+  let inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=e=>{let r=new FileReader(); r.onload=()=>{let moi=localStorage.getItem('zed_user')||prompt('Ton nom ?'); setPhotoProfil(moi,r.result); location.reload();}; r.readAsDataURL(e.target.files[0]);};
+  inp.click();
+}
+// Mettre la bonne photo partout, instantané
+setInterval(()=>{
+  let moi=localStorage.getItem('zed_user')||'';
+  document.querySelectorAll('img').forEach(img=>{
+    // 1. Ton avatar en haut + Quoi de neuf
+    if(img.closest('.header') || img.alt=='moi' || img.classList.contains('mon-avatar')){
+      let ma=localStorage.getItem('zed_ma_photo')||getPhotoProfil(moi);
+      if(ma && ma!=='logo.png' && img.src.indexOf(ma)==-1) img.src=ma;
+      img.onclick=changerMaPhoto; img.style.cursor='pointer';
+    }
+  });
+  // 2. Chaque post / commentaire : photo de SON auteur
+  document.querySelectorAll('[data-auteur], [data-user]').forEach(el=>{
+    let auteur=el.dataset.auteur||el.dataset.user;
+    let avatar=el.querySelector('img');
+    if(auteur && avatar){
+      let p=getPhotoProfil(auteur);
+      if(p!=='logo.png' && avatar.src.indexOf(p)==-1) avatar.src=p;
+    }
+  });
+},1000);
 // ⋯ COMMENTAIRES + REPONSES
 function ouvrirMenuCom(e,type,id,auteur){
   e.stopPropagation();
