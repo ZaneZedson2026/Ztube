@@ -244,7 +244,14 @@ function zoomCover(){let c=localStorage.getItem('zed_cover');if(c)ouvrirZoomFull
 function appliquerCover(e){let f=e.files?e.files[0]:null;if(!f)return;let r=new FileReader();r.onload=function(){localStorage.setItem('zed_cover',r.result);afficherCover(r.result);toast('Couverture mise à jour ✅');};r.readAsDataURL(f);}
 function afficherCover(u){let c=document.getElementById('coverMur');if(c)c.style.backgroundImage="url('"+u+"')";}
 async function appliquerPhoto(e){let f=e.files?e.files[0]:null;if(!f)return;let r=new FileReader();r.onload=async function(){let url=r.result;localStorage.setItem('zed_photo',url);afficherPhoto(url);toast('Photo mise à jour ✅');await supabaseClient.from('posts').insert([{author_name:MOI,author:MOI,content:'a changé sa photo de profil 📷',visibility:'Public',privacy:'Public',media_url:url,image_url:url,media_type:'image',views:0,likes:0,is_story:false}]);chargerGlobal();};r.readAsDataURL(f);}
-function afficherPhoto(u){document.querySelectorAll('.avatar,.z-mini').forEach(a=>{a.innerHTML='<img src="'+u+'">';});}
+function afficherPhoto(u){
+  document.querySelectorAll('#photoMur, #photoPub, #avatarMoi').forEach(a=>{
+    if(a) a.innerHTML='<img src="'+u+'">';
+  });
+  if(window.monId){
+    supabaseClient.from('utilisateurs').update({photo:u}).eq('user_phone',monId);
+  }
+}
 function sauvegarderProfil(){let n=document.getElementById('paramNom').value;let b=document.getElementById('paramBio').value;localStorage.setItem('zed_nom',n);localStorage.setItem('zed_bio',b);MOI=n;document.getElementById('nomMur').innerText=n;document.getElementById('nomPub').innerText=n;document.getElementById('bioMur').innerText='@zed • '+b;toast('Enregistré ✅');enregistrerUtilisateur();fermerSheets();}
 function rendrePrive(){toast('Profil privé 🔒');}function rendrePublic(){toast('Profil public 🌍');}
 function setLangIA(l){langIA=l;localStorage.setItem('zed_langIA',l);toast('Langue : '+l+' ✅');}
