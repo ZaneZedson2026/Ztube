@@ -349,7 +349,7 @@ zoomBox.addEventListener('touchstart',(e)=>{if(e.target.closest('.tools')||e.tar
 zoomBox.addEventListener('touchmove',(e)=>{if(e.target.closest('.tools'))return;if(e.touches.length===2){e.preventDefault();let nd=getDist(e.touches);zoomLevel=Math.max(1,Math.min(4,startScale*(nd/startDist)));appliquerZoom();}else if(e.touches.length===1&&enTrainDeBouger){posX=e.touches[0].clientX-startX;posY=e.touches[0].clientY-startY;appliquerZoom();}},{passive:false});
 zoomBox.addEventListener('touchend',()=>{enTrainDeBouger=false;if(zoomLevel===1){posX=0;posY=0;}});
 zoomBox.addEventListener('click',(e)=>{if(e.target.closest('.tools')||e.target.closest('.close-zoom'))return;if(e.target.id==='zoomVideo'&&e.target.controls)return;let now=Date.now();if(now-zoomDernierClic<300){zoomLevel=zoomLevel===1?2:1;posX=0;posY=0;appliquerZoom();zoomDernierClic=0;return;}zoomDernierClic=now;setTimeout(()=>{if(zoomDernierClic!==0){if(zoomLevel===1)fermerZoomFull();}zoomDernierClic=0;},320);});
-let saved=localStorage.getItem('zed_photo');if(saved)afficherPhoto(saved);
+// On ne met plus la photo du téléphone sur tout le monde
 let savedCover=localStorage.getItem('zed_cover');if(savedCover)afficherCover(savedCover);
 let savedNom=localStorage.getItem('zed_nom');if(savedNom){MOI=savedNom;document.getElementById('nomMur').innerText=savedNom;document.getElementById('nomPub').innerText=savedNom;document.getElementById('paramNom').value=savedNom;}
 let savedBio=localStorage.getItem('zed_bio');if(savedBio){document.getElementById('bioMur').innerText='@zed • '+savedBio;document.getElementById('paramBio').value=savedBio;}
