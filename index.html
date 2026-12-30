@@ -402,7 +402,6 @@ document.getElementById('menuZed').style.display='none';
 var ab=document.querySelector('.bottom .amis');if(ab)ab.innerHTML='👥';
 var gb=document.querySelector('.bottom .groupe');if(gb)gb.innerHTML='<span style="font-size:10px;letter-spacing:-4px">🧑🧑🧑</span>';
 var f=document.getElementById('feedPosts');if(f)f.style.display='none';
-document.querySelectorAll('button').forEach(function(b){if(b.innerText.indexOf('🧑🧑🧑')!==-1){b.innerHTML=b.innerHTML.replaceAll('🧑🧑🧑','👥');}});
 setTimeout(function(){var b=document.getElementById('listePosts');if(b&&b.innerText.indexOf('Chargement')!==-1){b.innerHTML='<p style="padding:12px;text-align:center">Je charge encore... attends 10 secondes et recharge 🔄<br><small>Supabase marche, c’est le fil qui est lent</small></p>';}},15000);
 </script>
 </body></html>
