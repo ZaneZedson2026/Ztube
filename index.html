@@ -282,7 +282,7 @@ let box=document.getElementById('listePosts');
 try{
 enregistrerUtilisateur();
 let r=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false});if(r.error){box.innerHTML='<p style="padding:12px">Erreur : '+r.error.message+'</p>';return;}
-let posts=r.data||[];
+let posts=r.data||[];let masques=JSON.parse(localStorage.getItem('zed_masques')||'[]');let bloques=JSON.parse(localStorage.getItem('zed_bloques')||'[]');posts=posts.filter(p=>!masques.includes(p.id)&&!bloques.includes(p.author_name||p.author));
 let likesR=await supabaseClient.from('likes').select('*');
 let disR=await supabaseClient.from('dislikes').select('*');
 let comR=await supabaseClient.from('commentaires').select('*').order('created_at',{ascending:true});
