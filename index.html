@@ -365,6 +365,25 @@ function masquerPost(pid){let l=JSON.parse(localStorage.getItem('masques')||'[]'
 function demasquerPost(pid,btn){let l=JSON.parse(localStorage.getItem('masques')||'[]');l=l.filter(x=>x!=pid);localStorage.setItem('masques',JSON.stringify(l));if(btn&&btn.parentElement)btn.parentElement.remove();}
 function voirMasques(){let l=JSON.parse(localStorage.getItem('masques')||'[]');if(!l.length){alert('Aucun post masqué');return;}let h=l.map(id=>'<div style="padding:10px;border-bottom:1px solid #ddd">Post masqué #'+id+' <button onclick="demasquerPost('+id+',this)">👁️ Démasquer</button></div>').join('');let d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#fff;z-index:9999;padding:20px;overflow:auto';d.innerHTML='<h3>🙈 Posts masqués</h3><button onclick="this.parentElement.remove()">✕ Fermer</button>'+h;document.body.appendChild(d);}
 setTimeout(()=>{let mz=document.getElementById('menuZed');if(mz&&!document.getElementById('btnMasques')){let d=document.createElement('div');d.id='btnMasques';d.innerHTML='🙈 Posts masqués';d.onclick=()=>{voirMasques();mz.style.display='none';};mz.appendChild(d);}},1000);
+// ⋯ COMMENTAIRES + REPONSES
+function ouvrirMenuCom(e,type,id,auteur){
+  e.stopPropagation();
+  let moi=localStorage.getItem('zed_user')||'';
+  let anc=document.getElementById('menuCom'); if(anc) anc.remove();
+  let m=document.createElement('div'); m.id='menuCom';
+  m.style.cssText='position:fixed;z-index:99999;background:#1a1a1a;color:#fff;border-radius:12px;padding:8px;min-width:190px;box-shadow:0 8px 30px rgba(0,0,0,.5);left:'+(e.clientX||100)+'px;top:'+(e.clientY||100)+'px;';
+  let estMoi = auteur && moi && (moi==auteur || moi.includes(auteur) || auteur.includes(moi));
+  let opts = estMoi ? [['✏️ Modifier',()=>modifierCom(type,id)],['🙈 Masquer',()=>masquerCom(type,id)],['🗑️ Supprimer',()=>supprimerCom(type,id)]] : [['🙈 Masquer',()=>masquerCom(type,id)],['🚫 Bloquer',()=>bloquerUser(auteur)],['⚠️ Signaler',()=>signalerCom(type,id,auteur)]];
+  opts.forEach(o=>{let d=document.createElement('div');d.innerHTML=o[0];d.style.cssText='padding:10px;cursor:pointer;border-bottom:1px solid #333;';d.onclick=()=>{m.remove();o[1]();};m.appendChild(d);});
+  let f=document.createElement('div');f.innerHTML='✖️ Fermer';f.style.cssText='padding:10px;cursor:pointer;color:#aaa;';f.onclick=()=>m.remove();m.appendChild(f);
+  document.body.appendChild(m);
+}
+function masquerCom(type,id){let k='zed_masques_com';let l=JSON.parse(localStorage.getItem(k)||'[]');if(!l.includes(type+':'+id))l.push(type+':'+id);localStorage.setItem(k,JSON.stringify(l));document.querySelectorAll('[data-cid="'+id+'"]').forEach(el=>el.style.display='none');}
+function supprimerCom(type,id){if(!confirm('Supprimer ?'))return;if(window.supprimerCible)supprimerCible(type,id);}
+function modifierCom(type,id){let nv=prompt('Modifier :');if(nv&&window.modifierCible)modifierCible(type,id,nv);}
+function bloquerUser(auteur){if(!auteur)return;let k='zed_bloques';let l=JSON.parse(localStorage.getItem(k)||'[]');if(!l.includes(auteur))l.push(auteur);localStorage.setItem(k,JSON.stringify(l));location.reload();}
+function signalerCom(type,id,auteur){let k='zed_signalements';let l=JSON.parse(localStorage.getItem(k)||'[]');l.push({type,id,auteur,date:Date.now()});localStorage.setItem(k,JSON.stringify(l));alert('Signalé');}
+setInterval(()=>{document.querySelectorAll('.comment, .reponse').forEach(cm=>{if(cm.querySelector('.c-dot'))return;let b=document.createElement('span');b.className='c-dot';b.innerHTML=' ⋯ ';b.style.cssText='cursor:pointer;font-weight:bold;padding:0 6px;float:left;margin-right:4px;';b.onclick=(e)=>{let id=cm.dataset.id||cm.id||Date.now();let auteur=cm.dataset.auteur||'';ouvrirMenuCom(e,cm.className.includes('reponse')?'reponse':'commentaire',id,auteur);};cm.prepend(b);});},1000);
 async function modifierPost(){let nv=prompt('Modifier :',menuCible.texte||'');if(nv===null)return;await supabaseClient.from('posts').update({content:nv}).eq('id',menuCible.id);fermerMenuDore();toast('Modifiée ✅');chargerGlobal();}
 function enregistrerPost(id){if(!enregs.includes(id)){enregs.push(id);localStorage.setItem('zed_enregs',JSON.stringify(enregs));}toast('Enregistré 🔖 ✅');}
 function ouvrirPartage(id){postAParager=id;let lien=location.origin+location.pathname+'?post='+id;document.getElementById('apercuPartage').innerHTML='<b>Zedbook</b><br><a href="'+lien+'">'+lien+'</a>';ouvrirSheet('sheetPartage');}
