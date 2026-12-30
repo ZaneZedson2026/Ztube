@@ -404,4 +404,14 @@ document.getElementById('menuZed').style.display='none';
 var f=document.getElementById('feedPosts');if(f)f.style.display='none';
 setTimeout(function(){var b=document.getElementById('listePosts');if(b&&b.innerText.indexOf('Chargement')!==-1){b.innerHTML='<p style="padding:12px;text-align:center">Toujours en chargement... Vérifie ta connexion, puis recharge la page 🔄</p>';}},8000);
 </script>
+<script>
+setTimeout(async function(){
+try{
+var r=await supabaseClient.from('posts').select('*').limit(1);
+document.getElementById('listePosts').innerHTML='TEST SUPABASE : '+JSON.stringify(r).slice(0,600);
+}catch(e){
+document.getElementById('listePosts').innerHTML='ERREUR SUPABASE : '+e.message;
+}
+},2000);
+</script>
 </body></html>
