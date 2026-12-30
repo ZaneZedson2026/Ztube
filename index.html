@@ -414,4 +414,12 @@ document.getElementById('listePosts').innerHTML='ERREUR SUPABASE : '+e.message;
 }
 },2000);
 </script>
+<style>.menuZed{display:none!important}.bottom .groupe{font-size:16px!important;padding:0!important}.bottom .groupe span{font-size:16px!important}.story-tabs button{padding:6px 4px!important;font-size:13px!important;white-space:nowrap}</style>
+<script>
+document.getElementById('menuZed').style.display='none';
+var gb=document.querySelector('.bottom .groupe');if(gb)gb.innerHTML='👥';
+var f=document.getElementById('feedPosts');if(f)f.style.display='none';
+document.querySelectorAll('button').forEach(function(b){if(b.innerText.indexOf('🧑🧑🧑')!==-1){b.innerHTML=b.innerHTML.replaceAll('🧑🧑🧑','👥');}});
+setTimeout(function(){var b=document.getElementById('listePosts');if(b&&b.innerText.indexOf('Chargement')!==-1){b.innerHTML='<p style="padding:12px;text-align:center">Je charge encore... attends 10 secondes et recharge 🔄<br><small>Supabase marche, c’est le fil qui est lent</small></p>';}},15000);
+</script>
 </body></html>
