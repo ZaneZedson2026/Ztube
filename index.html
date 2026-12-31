@@ -250,7 +250,32 @@ function changerCover(){document.getElementById('inputCover').click();}
 function zoomCover(){let c=localStorage.getItem('zed_cover');if(c)ouvrirZoomFull(encodeURIComponent(c),false);else toast('Ajoute une couverture 📷');}
 function appliquerCover(e){let f=e.files?e.files[0]:null;if(!f)return;let r=new FileReader();r.onload=function(){localStorage.setItem('zed_cover',r.result);afficherCover(r.result);toast('Couverture mise à jour ✅');};r.readAsDataURL(f);}
 function afficherCover(u){let c=document.getElementById('coverMur');if(c)c.style.backgroundImage="url('"+u+"')";}
-async function appliquerPhoto(e){let f=e.files?e.files[0]:null;if(!f)return;let r=new FileReader();r.onload=async function(){let url=r.result;let toutes=JSON.parse(localStorage.getItem('zed_photos')||'{}');toutes[MOI]=url;localStorage.setItem('zed_photos',JSON.stringify(toutes));afficherPhoto(url);toast('Photo mise à jour ✅');try{await supabaseClient.from('users').update({avatar_url:url}).eq('username',MOI);}catch(e){}await supabaseClient.from('posts').insert([{author_name:MOI,author:MOI,content:'a changé sa photo de profil 📷',visibility:'Public',privacy:'Public',media_url:url,image_url:url,media_type:'image',views:0,likes:0,is_story:false}]);chargerGlobal();};;r.readAsDataURL(f);}
+async function appliquerPhoto(e){
+  let f=e.files?e.files[0]:null;
+  if(!f) return;
+  let r=new FileReader();
+  r.onload=async function(){
+    let url=r.result;
+    localStorage.setItem('zed_photo',url);
+    let toutes=JSON.parse(localStorage.getItem('zed_photos')||'{}');
+    toutes[MOI]=url;
+    localStorage.setItem('zed_photos',JSON.stringify(toutes));
+    afficherPhoto(url);
+    toast('Photo mise à jour ✅');
+    try{ await supabaseClient.from('users').update({avatar_url:url}).eq('username',MOI); }catch(e){}
+    await supabaseClient.from('posts').insert([{author_name:MOI,author:MOI,content:'a changé sa photo de profil 📷',visibility:'Public',privacy:'Public',media_url:url,image_url:url,media_type:'image',views:0,likes:0,is_story:false}]);
+    chargerGlobal();
+  };
+  r.readAsDataURL(f);
+}
+async function chargerPhotos(){
+  try{
+    let {data} = await supabaseClient.from('users').select('username,avatar_url');
+    let map = JSON.parse(localStorage.getItem('zed_photos')||'{}');
+    (data||[]).forEach(u=>{ if(u.avatar_url) map[u.username]=u.avatar_url; });
+    localStorage.setItem('zed_photos', JSON.stringify(map));
+  }catch(e){}
+}
 function afficherPhoto(u){
 function afficherPhoto(u){
   document.querySelectorAll('#photoMur, #photoPub, #avatarMoi').forEach(a=>{
