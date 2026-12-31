@@ -303,34 +303,67 @@ let dateJolie=p.created_at?new Date(p.created_at).toLocaleString('fr-FR'):'';
 return '<div class="post"><div class="post-head">'+avatarHTML(nom)+'<div><b>'+nom+'</b><br><small>🌍 '+vis+' • '+dateJolie+'</small></div><button onclick="ouvrirMenuPost(event,'+p.id+',\''+esc(p.content)+'\',\''+esc(nom)+'\')" style="margin-left:auto;border:none;background:none;font-size:26px">⋯</button></div>'+(p.content?'<p class="post-text">'+p.content+'</p>':'')+mediaHTML(p)+'<div class="actions"><span class="'+jaiLike+'" onclick="likerPost('+p.id+',this)">👍 <small id="like-'+p.id+'">'+nbLike+'</small></span><span class="'+jaiDis+'" onclick="dislikerPost('+p.id+',this)">👎 <small id="dis-'+p.id+'">'+nbDis+'</small></span><span onclick="toggleCommentaires('+p.id+')">💬 <small>'+myComs.length+'</small></span><span onclick="ouvrirPartage('+p.id+')"><span class="share-pro">➦</span></span><span onclick="enregistrerPost('+p.id+')">🔖</span><span>👁️ <small id="vue-'+p.id+'">'+nbVue+'</small></span></div><div id="bloc-com-'+p.id+'"><div id="coms-'+p.id+'">'+comHtml+'</div><div class="comment-input"><input id="input-com-'+p.id+'" placeholder="Écrire un commentaire..."><button onclick="envoyerCommentaire('+p.id+')">➤</button></div></div></div>';
 }
 async function chargerGlobal(){
-let box=document.getElementById('listePosts');
-try{
-enregistrerUtilisateur();
-let r=await supabaseClient.from('posts').select('*').order('created_at',{ascending:false});if(r.error){box.innerHTML='<p style="padding:12px">Erreur : '+r.error.message+'</p>';return;}
-let posts=r.data||[];let masques=JSON.parse(localStorage.getItem('zed_masques')||'[]');let bloques=JSON.parse(localStorage.getItem('zed_bloques')||'[]');posts=posts.filter(p=>!masques.includes(p.id)&&!bloques.includes(p.author_name||p.author));
-let likesR=await supabaseClient.from('likes').select('*');
-let disR=await supabaseClient.from('dislikes').select('*');
-let comR=await supabaseClient.from('commentaires').select('*').order('created_at',{ascending:true});
-let repR=await supabaseClient.from('reponses').select('*').order('created_at',{ascending:true});
-let cLikesR=await supabaseClient.from('commentaire_likes').select('*');
-let cDisR=await supabaseClient.from('commentaire_dislikes').select('*');
-let rLikesR=await supabaseClient.from('reponse_likes').select('*');
-let rDisR=await supabaseClient.from('reponse_dislikes').select('*');
-let vuesR=await supabaseClient.from('vues').select('*');
-let gStoriesR=await supabaseClient.from('group_stories').select('*').order('created_at',{ascending:false});
-let storyVuesR=await supabaseClient.from('story_vues').select('*');
-let likesT=likesR.data||[],disT=disR.data||[],coms=comR.data||[],reps=repR.data||[],cLikes=cLikesR.data||[],cDis=cDisR.data||[],rLikes=rLikesR.data||[],rDis=rDisR.data||[],vuesT=vuesR.data||[],gStories=(gStoriesR.data||[]).map(s=>({...s,_isGroupe:true,story_scope:'groupe'})),sVues=storyVuesR.data||[];
-posts.forEach(p=>{let nb=vuesT.filter(v=>v.post_id==p.id).length;p._nbVue=Math.max(nb,p.views||0);});
-let storyPosts=posts.filter(p=>p.is_story===true);
-if(storyPosts.length===0)storyPosts=posts.filter(p=>p.media_url||p.image_url).slice(0,6);
-stories=[...storyPosts,...gStories];afficherStories();
-let feedPosts=posts.filter(p=>!p.is_story);
-document.getElementById('statsDashboard').innerHTML='Posts : '+feedPosts.length+'<br>Stories : '+stories.length+'<br>Commentaires : '+coms.length+'<br>Vues posts : '+vuesT.length+'<br>Vues stories : '+sVues.length+' 👁️';
-document.getElementById('statsStories').innerHTML='<b>Stories publiques :</b> '+stories.filter(s=>(s.story_scope||'public')==='public').length+'<br><b>Stories amis :</b> '+stories.filter(s=>s.story_scope==='amis').length+'<br><b>Stories groupes :</b> '+stories.filter(s=>s._isGroupe||s.story_scope==='groupe').length;
-let html=feedPosts.map(p=>postHTML(p,likesT,disT,coms,reps,cLikes,cDis,rLikes,rDis)).join('')||'<div class="post"><p style="padding:12px">Aucune publication. Sois le premier !</p></div>';
-box.innerHTML=html;let mur=document.getElementById('murPosts');if(mur)mur.innerHTML=html;
-observerToutesVideos();observerVues();chargerNotifs();
-}catch(err){box.innerHTML='<p style="padding:12px">Erreur fil : '+err.message+'</p>';}
+  let box = document.getElementById('listePosts');
+  try {
+    enregistrerUtilisateur();
+    const [
+      r, likesR, disR, comR, repR,
+      cLikesR, cDisR, rLikesR, rDisR,
+      vuesR, gStoriesR, storyVuesR
+    ] = await Promise.all([
+      supabaseClient.from('posts').select('*').order('created_at', {ascending:false}),
+      supabaseClient.from('likes').select('*'),
+      supabaseClient.from('dislikes').select('*'),
+      supabaseClient.from('commentaires').select('*').order('created_at', {ascending:true}),
+      supabaseClient.from('reponses').select('*').order('created_at', {ascending:true}),
+      supabaseClient.from('commentaire_likes').select('*'),
+      supabaseClient.from('commentaire_dislikes').select('*'),
+      supabaseClient.from('reponse_likes').select('*'),
+      supabaseClient.from('reponse_dislikes').select('*'),
+      supabaseClient.from('vues').select('*'),
+      supabaseClient.from('group_stories').select('*').order('created_at', {ascending:false}),
+      supabaseClient.from('story_vues').select('*')
+    ]);
+
+    if(r.error){
+      box.innerHTML = '<p style="padding:12px;color:red">Erreur Supabase : ' + r.error.message + '</p>';
+      return;
+    }
+
+    let posts = r.data || [];
+    let masques = JSON.parse(localStorage.getItem('zed_masques') || '[]');
+    let bloques = JSON.parse(localStorage.getItem('zed_bloques') || '[]');
+    posts = posts.filter(p => !masques.includes(p.id) && !bloques.includes(p.author_name || p.author));
+
+    let likesT = likesR.data || [], disT = disR.data || [], coms = comR.data || [], reps = repR.data || [];
+    let cLikes = cLikesR.data || [], cDis = cDisR.data || [], rLikes = rLikesR.data || [], rDis = rDisR.data || [];
+    let vuesT = vuesR.data || [], gStories = (gStoriesR.data || []).map(s => ({...s, _isGroupe:true, story_scope:'groupe'})), sVues = storyVuesR.data || [];
+
+    posts.forEach(p => {
+      let nb = vuesT.filter(v => v.post_id == p.id).length;
+      p._nbVue = Math.max(nb, p.views || 0);
+    });
+
+    let storyPosts = posts.filter(p => p.is_story === true);
+    if(storyPosts.length === 0) storyPosts = posts.filter(p => p.media_url || p.image_url).slice(0, 6);
+    stories = [...storyPosts, ...gStories];
+    afficherStories();
+
+    let feedPosts = posts.filter(p => !p.is_story);
+    document.getElementById('statsDashboard').innerHTML = 'Posts : ' + feedPosts.length + '<br>Stories : ' + stories.length + '<br>Commentaires : ' + coms.length + '<br>Vues posts : ' + vuesT.length + '<br>Vues stories : ' + sVues.length + ' 👁️';
+    document.getElementById('statsStories').innerHTML = '<b>Stories publiques :</b> ' + stories.filter(s => (s.story_scope || 'public') === 'public').length + '<br><b>Stories amis :</b> ' + stories.filter(s => s.story_scope === 'amis').length + '<br><b>Stories groupes :</b> ' + stories.filter(s => s._isGroupe || s.story_scope === 'groupe').length;
+
+    let html = feedPosts.map(p => postHTML(p, likesT, disT, coms, reps, cLikes, cDis, rLikes, rDis)).join('') || '<div class="post"><p style="padding:12px">Aucune publication. Sois le premier !</p></div>';
+    box.innerHTML = html;
+    let mur = document.getElementById('murPosts');
+    if(mur) mur.innerHTML = html;
+
+    observerToutesVideos();
+    observerVues();
+    chargerNotifs();
+  } catch(err) {
+    box.innerHTML = '<p style="padding:12px;color:red">Erreur fil : ' + err.message + '</p>';
+  }
 }
 function toggleCommentaires(pid){let b=document.getElementById('bloc-com-'+pid);if(!b)return;b.style.display=b.style.display==='none'?'block':'none';}
 function afficherReponseInput(cid,pid){let d=document.getElementById('rep-input-'+cid);if(d)d.style.display=d.style.display==='none'?'flex':'none';}
