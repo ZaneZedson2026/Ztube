@@ -87,7 +87,12 @@ function toggleMenuZed(){let m=document.getElementById('menuZed');m.style.displa
 function fermerSheets(){document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');document.getElementById('menuZed').style.display='none';document.getElementById('menuDore').style.display='none';clearInterval(chatTimer);clearInterval(groupeTimer);}
 function ouvrirSheet(id){fermerSheets();document.getElementById(id).style.display='block';if(id==='sheetMur')chargerGlobal();if(id==='sheetGroupes')afficherGroupes();if(id==='sheetMessages')afficherDiscussions();if(id==='sheetAmis')afficherAmis();if(id==='sheetEnreg')afficherEnregs();if(id==='sheetSouvenirs')afficherSouvenirs();if(id==='sheetPub'){document.getElementById('storyGroupe').innerHTML='<option value="">Choisir le groupe...</option>'+groupes.map(g=>'<option value="'+g.nom+'">'+g.nom+'</option>').join('');}if(id==='sheetPubGroupeStory'){document.getElementById('groupeStoryNom').innerText='Groupe : '+groupeActuelNom;}}
 function allerAccueil(){window.scrollTo({top:0,behavior:'smooth'});fermerSheets();}
-function avatarPour(nom){let p=(nom===MOI?localStorage.getItem('zed_photo'):null);if(p)return '<img src="'+p+'">';return nom.charAt(0).toUpperCase();}
+function avatarPour(nom,photo){
+  let toutes=JSON.parse(localStorage.getItem('zed_photos')||'{}');
+  let p=photo || toutes[nom] || (nom===MOI?localStorage.getItem('zed_photo'):null);
+  if(p) return '<img src="'+p+'" class="avatar-img">';
+  return '<div class="avatar-vide">'+nom.charAt(0)+'</div>';
+}
 async function enregistrerUtilisateur(){try{let c=await supabaseClient.from('utilisateurs').select('*').eq('user_phone',monId);if(!c.data||c.data.length===0){await supabaseClient.from('utilisateurs').insert([{nom:MOI,user_phone:monId,photo:localStorage.getItem('zed_photo')||''}]);}else if(c.data[0].nom!==MOI){await supabaseClient.from('utilisateurs').update({nom:MOI}).eq('user_phone',monId);}}catch(e){}}
 document.getElementById('typePub').addEventListener('change',function(){document.getElementById('blocStoryScope').style.display=this.value==='story'?'block':'none';});
 function setStoryTab(tab){storyTab=tab;document.querySelectorAll('.story-tabs button').forEach(b=>b.classList.remove('actif'));document.getElementById(tab==='toutes'?'tabToutes':tab==='public'?'tabPublic':tab==='amis'?'tabAmis':'tabGroupes').classList.add('actif');afficherStories();}
