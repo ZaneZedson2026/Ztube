@@ -268,14 +268,6 @@ async function appliquerPhoto(e){
   };
   r.readAsDataURL(f);
 }
-async function chargerPhotos(){
-  try{
-    let {data} = await supabaseClient.from('users').select('username,avatar_url');
-    let map = JSON.parse(localStorage.getItem('zed_photos')||'{}');
-    (data||[]).forEach(u=>{ if(u.avatar_url) map[u.username]=u.avatar_url; });
-    localStorage.setItem('zed_photos', JSON.stringify(map));
-  }catch(e){}
-}
 function afficherPhoto(u){
 function afficherPhoto(u){
   document.querySelectorAll('#photoMur, #photoPub, #avatarMoi').forEach(a=>{
