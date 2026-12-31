@@ -371,21 +371,31 @@ async function supprimerCible(){
   if(menuCible.type==='post') await supabaseClient.from('posts').delete().eq('id',menuCible.id);
   fermerMenuDore(); toast('Supprimé ✅'); chargerGlobal();
 }
-function masquerPost(id){
-  let caches = JSON.parse(localStorage.getItem('zed_masques')||'[]');
-  if(!caches.includes(id)) caches.push(id);
-  localStorage.setItem('zed_masques', JSON.stringify(caches));
-  fermerMenuDore(); toast('Publication masquée 🙈'); chargerGlobal();
+function masquerPost(pid){
+  let masques = JSON.parse(localStorage.getItem('zed_masques') || '[]');
+  if(!masques.includes(pid)) masques.push(pid);
+  localStorage.setItem('zed_masques', JSON.stringify(masques));
+  fermerMenuDore();
+  toast('Publication masquée 🙈');
+  chargerGlobal();
 }
+
 function bloquerAuteur(auteur){
-  let bloques = JSON.parse(localStorage.getItem('zed_bloques')||'[]');
+  let bloques = JSON.parse(localStorage.getItem('zed_bloques') || '[]');
   if(!bloques.includes(auteur)) bloques.push(auteur);
   localStorage.setItem('zed_bloques', JSON.stringify(bloques));
-  fermerMenuDore(); toast('Auteur bloqué 🚫'); chargerGlobal();
+  fermerMenuDore();
+  toast('Auteur bloqué 🚫');
+  chargerGlobal();
 }
+
 async function signalerPost(id){
-  await supabaseClient.from('signalements').insert([{post_id:id, user_phone:monId, author:MOI, raison:'Signalé'}]).catch(()=>{});
-  fermerMenuDore(); toast('Signalé, merci ✅ On va vérifier');
+  try {
+    await supabaseClient.from('signalements').insert([{post_id:id, user_phone:monId, author:MOI, raison:'Signalé'}]);
+  } catch(e) {}
+  fermerMenuDore();
+  toast('Signalé, merci ✅ On va vérifier');
+}
 }
 function copierCible(){navigator.clipboard.writeText(menuCible?menuCible.texte:'');toast('Copié ✅');fermerMenuDore();}
 function ouvrirMenuPost(e,pid,texte,auteur){if(e){e.preventDefault();e.stopPropagation();}let m=document.getElementById('menuDore');menuCible={type:'post',id:pid,texte};let estMoi=(auteur===MOI);let postEl=e.target?e.target.closest('.post'):null;let isVideo=postEl?!!postEl.querySelector('video'):false;let imgs=postEl?postEl.querySelectorAll('img'):[];let isPhoto=imgs.length>1;let isMedia=isVideo||isPhoto;let html='';if(estMoi){html+='<div onclick="modifierPost()">✏️ Modifier</div><div onclick="supprimerCible()" style="color:red">🗑️ Supprimer</div>';}if(!isMedia){html+='<div onclick="copierCible()">📋 Copier</div>';}html+='<div onclick="ouvrirPartage('+pid+');fermerMenuDore()">➦ Partager</div><div onclick="telechargerPostDirect('+pid+')">⬇️ Télécharger</div>';if(!estMoi){html+='<div onclick="masquerPost('+pid+')">🙈 Masquer</div><div onclick="signalerPost('+pid+')">🚩 Signaler</div>';if(auteur){html+='<div onclick="bloquerAuteur(\''+auteur+'\')">🚫 Bloquer '+auteur+'</div>';}}html+='<div onclick="fermerMenuDore()">✕ Fermer</div>';m.innerHTML=html;let x=e.clientX||100;let y=e.clientY||100;m.style.left=Math.min(x,window.innerWidth-230)+'px';m.style.top=Math.min(y,window.innerHeight-320)+'px';m.style.display='block';}
